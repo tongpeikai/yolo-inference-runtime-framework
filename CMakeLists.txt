@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(yolo_runtime LANGUAGES CXX)
+project(yolo_inference_runtime_framework VERSION 1.1.1 LANGUAGES CXX)
 
 option(YOLO_BUILD_CUDA "Build optional CUDA kernels" OFF)
 set(CMAKE_CXX_STANDARD 17)

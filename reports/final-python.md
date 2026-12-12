@@ -1,4 +1,4 @@
-# Synthetic benchmark
+# YOLO Inference Runtime Framework — Synthetic CPU Benchmark
 
 | backend | batch | boxes | FPS | mean ms | P50 | P95 | P99 |
 |---|---:|---:|---:|---:|---:|---:|---:|

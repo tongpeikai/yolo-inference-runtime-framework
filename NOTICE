@@ -1,4 +1,5 @@
-YOLO Deployment & Runtime Intelligence Framework
-Copyright 2026 YOLO Deployment Intelligence contributors.
+YOLO Inference Runtime Framework
+YOLO 推理运行时框架
+Copyright 2026 YOLO Inference Runtime Framework contributors.
 
 This project is an independent implementation. It does not include NVIDIA proprietary SDK binaries, models, datasets, or copied DeepStream source files.

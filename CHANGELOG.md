@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 - 2026-12-12
+
+- Renamed the project to **YOLO Inference Runtime Framework** (YOLO 推理运行时框架).
+- No algorithm, namespace, or public API behavior was changed.
+
 ## 0.1.0 - 2026-12-12
 
 - Added defensive CPU decode and class-aware NMS reference implementation.

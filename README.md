@@ -1,6 +1,8 @@
-# YOLO Deployment & Runtime Intelligence Framework
+# YOLO Inference Runtime Framework
 
-An independent, testable foundation for YOLO deployment engineering: one detection-output contract, defensive decode/NMS, CPU reference behavior, an optional CUDA kernel, and reproducible benchmark reports.
+YOLO 推理运行时框架
+
+An independent, testable C++17 and Python foundation for YOLO inference runtime engineering: one detection-output contract, defensive decode/NMS, CPU reference behavior, an optional CUDA kernel, and reproducible benchmark reports.
 
 ## Scope
 
