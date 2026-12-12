@@ -3,13 +3,31 @@
 #include "yolo_runtime/output_adapter.hpp"
 #include "yolo_runtime/scheduler.hpp"
 #include <cassert>
+#include <atomic>
 #include <chrono>
+#include <future>
+#include <mutex>
 #include <stdexcept>
 #include <thread>
+#include <unordered_map>
 using namespace std::chrono_literals;
 struct FakeExecutor : yolo::BatchExecutor { int calls=0; std::vector<yolo::ScheduleResult> execute(const std::vector<yolo::ScheduleRequest>& r) override { ++calls; std::vector<yolo::ScheduleResult> o; for(auto&x:r)o.push_back({x.id,x.payload*2}); return o; } };
 struct SlowExecutor : yolo::BatchExecutor { std::vector<yolo::ScheduleResult> execute(const std::vector<yolo::ScheduleRequest>& r) override { std::this_thread::sleep_for(30ms); std::vector<yolo::ScheduleResult> o; for(auto&x:r)o.push_back({x.id,x.payload}); return o; } };
 struct FailingExecutor : yolo::BatchExecutor { std::vector<yolo::ScheduleResult> execute(const std::vector<yolo::ScheduleRequest>&) override { throw std::runtime_error("fake failure"); } };
+struct CountingExecutor : yolo::BatchExecutor {
+  std::atomic<int> calls{0};
+  std::vector<yolo::ScheduleResult> execute(const std::vector<yolo::ScheduleRequest>& r) override {
+    ++calls; std::this_thread::sleep_for(1ms); std::vector<yolo::ScheduleResult> out;
+    for (const auto& request : r) out.push_back({request.id, request.payload}); return out;
+  }
+};
+struct FailOnceExecutor : yolo::BatchExecutor {
+  std::atomic<bool> failed{false};
+  std::vector<yolo::ScheduleResult> execute(const std::vector<yolo::ScheduleRequest>& r) override {
+    if (!failed.exchange(true)) throw std::runtime_error("one batch failure");
+    std::vector<yolo::ScheduleResult> out; for (const auto& request : r) out.push_back({request.id, request.payload}); return out;
+  }
+};
 int main(){
   float v8[]={10,11,20,21,30,31,40,41, 0.8F,0.7F,0.1F,0.8F,0.9F,0.1F};
   auto a=yolo::adapt_output(v8,1,7,2,{yolo::OutputFormat::V8_B4CN,3}); assert(a.boxes==2&&a.rows[0]==10&&a.rows[4]==1&&a.rows[5]==.8F);
@@ -24,4 +42,8 @@ int main(){
   FakeExecutor ex2; yolo::MicroBatchScheduler s2(1,1,1ms,ex2); auto old=std::chrono::steady_clock::now()-1ms; auto f=s2.submit({3,1,old});bool timeout=false;try{f.get();}catch(const std::runtime_error&){timeout=true;}assert(timeout);s2.shutdown();assert(s2.stats().timed_out==1);
   SlowExecutor slow; yolo::MicroBatchScheduler full(1,1,100ms,slow); auto far=std::chrono::steady_clock::now()+1s; auto q1=full.submit({4,1,far}); std::this_thread::sleep_for(2ms); bool rejected=false; try{full.submit({5,2,far});full.submit({6,3,far});}catch(const std::runtime_error&){rejected=true;} assert(rejected); q1.get(); full.shutdown(); assert(full.stats().rejected>=1);
   FailingExecutor fail; yolo::MicroBatchScheduler broken(2,2,1ms,fail); auto q=broken.submit({7,1,far}); bool failed=false; try{q.get();}catch(const std::runtime_error&){failed=true;} assert(failed); broken.shutdown(); assert(broken.stats().failed==1);
+  CountingExecutor counted; yolo::MicroBatchScheduler concurrent(32,8,2ms,counted); std::mutex futures_mutex; std::vector<std::future<yolo::ScheduleResult>> futures; std::atomic<int> accepted{0}, rejected_count{0}; std::vector<std::thread> producers;
+  for(int producer=0;producer<8;++producer) producers.emplace_back([&,producer]{ for(int n=0;n<40;++n){ try { auto future=concurrent.submit({static_cast<std::uint64_t>(producer*1000+n),n,far}); { std::lock_guard<std::mutex> lock(futures_mutex); futures.push_back(std::move(future)); } ++accepted; } catch(const std::runtime_error&) { ++rejected_count; } } });
+  for(auto& producer:producers) producer.join(); concurrent.shutdown(); assert(accepted.load()+rejected_count.load()==320); std::unordered_map<std::uint64_t,int> completions; for(auto& future:futures){ assert(future.wait_for(2s)==std::future_status::ready); auto result=future.get(); ++completions[result.id]; } assert(completions.size()==static_cast<std::size_t>(accepted)); for(const auto& entry:completions) assert(entry.second==1); assert(concurrent.stats().rejected==static_cast<std::size_t>(rejected_count));
+  FailOnceExecutor fail_once; yolo::MicroBatchScheduler isolated(8,2,1ms,fail_once); auto a1=isolated.submit({100,1,far}); auto a2=isolated.submit({101,2,far}); auto b1=isolated.submit({102,3,far}); auto b2=isolated.submit({103,4,far}); bool first_failed=false; try{a1.get();}catch(const std::runtime_error&){first_failed=true;} try{a2.get();}catch(const std::runtime_error&){first_failed=true;} assert(first_failed); assert(b1.wait_for(2s)==std::future_status::ready&&b2.wait_for(2s)==std::future_status::ready); assert(b1.get().value==3&&b2.get().value==4); isolated.shutdown(); assert(isolated.stats().failed>=1&&isolated.stats().completed>=2);
 }
