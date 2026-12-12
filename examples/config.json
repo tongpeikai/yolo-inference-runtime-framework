@@ -1,0 +1,7 @@
+{
+  "classes": 3,
+  "confidence_threshold": 0.25,
+  "iou_threshold": 0.45,
+  "batches": [1, 4, 8],
+  "boxes": [100, 1000]
+}

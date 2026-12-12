@@ -1,0 +1,4 @@
+YOLO Deployment & Runtime Intelligence Framework
+Copyright 2026 YOLO Deployment Intelligence contributors.
+
+This project is an independent implementation. It does not include NVIDIA proprietary SDK binaries, models, datasets, or copied DeepStream source files.

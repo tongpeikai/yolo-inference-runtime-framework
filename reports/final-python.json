@@ -1,0 +1,61 @@
+{
+  "system": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "results": [
+    {
+      "backend": "python-reference",
+      "batch": 1,
+      "boxes": 100,
+      "warmup": 3,
+      "iterations": 20,
+      "detections": 49,
+      "fps": 722.7892262772626,
+      "latency_ms": 1.3835292,
+      "p50_ms": 1.3829329999999196,
+      "p95_ms": 1.4506899999999767,
+      "p99_ms": 1.4506899999999767,
+      "gpu_verified": false
+    },
+    {
+      "backend": "python-reference",
+      "batch": 1,
+      "boxes": 1000,
+      "warmup": 3,
+      "iterations": 20,
+      "detections": 49,
+      "fps": 68.00192781385226,
+      "latency_ms": 14.705465450000021,
+      "p50_ms": 14.509411000000139,
+      "p95_ms": 15.522564999999933,
+      "p99_ms": 15.522564999999933,
+      "gpu_verified": false
+    },
+    {
+      "backend": "python-reference",
+      "batch": 4,
+      "boxes": 100,
+      "warmup": 3,
+      "iterations": 20,
+      "detections": 196,
+      "fps": 173.04013723951812,
+      "latency_ms": 5.7790060499999685,
+      "p50_ms": 5.528035999999847,
+      "p95_ms": 6.848086999999836,
+      "p99_ms": 6.848086999999836,
+      "gpu_verified": false
+    },
+    {
+      "backend": "python-reference",
+      "batch": 4,
+      "boxes": 1000,
+      "warmup": 3,
+      "iterations": 20,
+      "detections": 196,
+      "fps": 17.15425475809989,
+      "latency_ms": 58.29457554999995,
+      "p50_ms": 57.44733900000032,
+      "p95_ms": 63.295898000000236,
+      "p99_ms": 63.295898000000236,
+      "gpu_verified": false
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# Local build and test caches
+build/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+reports/ci.*
