@@ -4,6 +4,9 @@
 
 - Renamed the project to **YOLO Inference Runtime Framework** (YOLO 推理运行时框架).
 - No algorithm, namespace, or public API behavior was changed.
+- Filtered invalid NaN/Inf and non-positive-area candidates before advanced NMS.
+- Added Scheduler Executor Request ID matching validation and a regression test.
+- Known limitations: Release tests still rely on `assert`; Scheduler checks deadlines after Executor return; CUDA remains static-review-only and ThreadSanitizer cannot run in this WSL2 runtime.
 
 ## 0.1.0 - 2026-12-12
 

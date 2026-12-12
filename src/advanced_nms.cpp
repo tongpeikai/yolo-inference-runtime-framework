@@ -6,6 +6,12 @@
 namespace yolo {
 std::vector<Detection> advanced_nms(std::vector<Detection> c, const NmsOptions& o) {
   if(o.iou_threshold<0||o.iou_threshold>1||o.soft_sigma<=0||o.score_threshold<0) throw std::invalid_argument("nms: invalid options");
+  c.erase(std::remove_if(c.begin(), c.end(), [](const Detection& d) {
+    const auto& b = d.box;
+    return !std::isfinite(b.x1) || !std::isfinite(b.y1) || !std::isfinite(b.x2) ||
+           !std::isfinite(b.y2) || !std::isfinite(b.score) || b.score < 0.0F ||
+           b.x2 <= b.x1 || b.y2 <= b.y1 || b.class_id < 0;
+  }), c.end());
   std::stable_sort(c.begin(),c.end(),[](const Detection&a,const Detection&b){return a.box.score>b.box.score;});
   if(o.pre_nms_top_k && c.size()>o.pre_nms_top_k)c.resize(o.pre_nms_top_k);
   std::vector<Detection> out;
