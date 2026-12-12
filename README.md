@@ -27,6 +27,12 @@ YOLO output [B,N,5+C] -> validation -> xywh/score/class decode
 
 The three engineering contributions are: (1) a defensive, format-normalized post-processing contract; (2) an optional CUDA decode path with explicit buffer boundaries; and (3) reproducible CPU benchmarking and cross-language differential validation. TensorRT and DeepStream are integration targets, not bundled implementations.
 
+Stage 4 adds three independent deployment components:
+
+- **Multi-format output adapter:** explicit YOLOv5 `[B,N,5+C]`, YOLOv8 `[B,4+C,N]`/`[B,N,4+C]`, and configured end-to-end field mappings, all normalized to the existing contract. Shapes are never guessed.
+- **Advanced NMS engine:** pre-NMS Top-K, class-aware or class-agnostic hard NMS, linear/Gaussian Soft-NMS, score thresholding, deterministic ordering, and max detections.
+- **Bounded micro-batch scheduler:** FIFO bounded queue, batch size/wait limits, deadlines, overload rejection, executor isolation, graceful shutdown, and scheduling statistics. Its fake executor tests scheduling only; it is not model inference.
+
 ## C++ API
 
 ```cpp
@@ -36,6 +42,8 @@ auto detections = yolo::decode_and_nms(rows, batch, boxes, cfg);
 ```
 
 Rows use `[cx, cy, width, height, objectness, class_0, ...]`. Invalid values are rejected, NMS is class-aware, and output is deterministic for equal scores.
+
+The stage-4 APIs are `adapt_output(...)`, `advanced_nms(...)`, and `MicroBatchScheduler`. They are independent of TensorRT and DeepStream and can be tested with synthetic tensors or a deterministic fake executor.
 
 ## Quick start
 
@@ -69,6 +77,14 @@ build/yolo_cpu_benchmark 4 1000 3 20
 ```
 
 These are synthetic tensor CPU post-processing measurements only. They are not end-to-end detection, CUDA, TensorRT, or DeepStream results. The current WSL2 reference run produced:
+
+Stage-4 benchmark command:
+
+```bash
+build/yolo_stage4_benchmark
+```
+
+It reports synthetic NMS latency and scheduler request/batch statistics; scheduler throughput is not model FPS.
 
 | Backend | Batch/boxes | Mean ms | P50 ms | P95/P99 ms | FPS |
 |---|---:|---:|---:|---:|---:|

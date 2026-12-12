@@ -8,3 +8,10 @@
 - Added deterministic boundary tests and CMake/CI scaffolding.
 - Added fixed-seed, box-level C++/Python differential validation across batch, class, and candidate-count variations.
 - Added a C++ CPU benchmark executable, CMake install rules, and GPU-independent CI coverage.
+
+## 1.1.0 - 2026-12-12
+
+- Added explicit YOLOv5/YOLOv8/end-to-end output adapters.
+- Added configurable hard/soft, class-aware/class-agnostic NMS with Top-K and max detections.
+- Added bounded asynchronous micro-batch scheduling with deadlines and executor isolation.
+- Added stage-4 tests and synthetic scheduler/NMS benchmark.
